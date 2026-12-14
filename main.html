@@ -1,0 +1,250 @@
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexVent Lead Intelligence Command Centre</title>
+<style>
+:root{--navy:#10243a;--blue:#183b5b;--orange:#f28c28;--ink:#172536;--muted:#64748b;--bg:#f3f6fa;--line:#dce4ed;--white:#fff;--green:#16845b;--red:#c2413b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:white;padding:25px clamp(16px,4vw,48px);border-bottom:5px solid var(--orange)}
+header h1{margin:0;font-size:clamp(22px,3vw,32px)}header p{margin:6px 0 0;color:#d6e2ed}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 120px)}
+nav{background:#fff;border-right:1px solid var(--line);padding:16px;position:sticky;top:0;height:calc(100vh - 0px);overflow:auto}
+nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:9px;color:#334155;cursor:pointer;margin:3px 0;font-weight:600}
+nav button.active,nav button:hover{background:#eaf1f8;color:var(--navy)}main{padding:24px;max-width:1500px;width:100%;margin:auto}
+section{display:none}section.active{display:block}.page-title{margin:0 0 4px;font-size:24px}.sub{color:var(--muted);margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:0 2px 8px #183b5b08}
+.kpi{font-size:28px;font-weight:800;color:var(--navy)}.kpi-label{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+label{display:block;font-weight:650;font-size:12px;color:#475569;margin:9px 0 4px}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:76px;resize:vertical}button.primary,.btn{background:var(--navy);color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.orange{background:var(--orange);color:#172536}button.ghost{background:#eef3f8;color:var(--navy);border:1px solid var(--line)}
+button.danger{background:#fff0ef;color:var(--red);border:1px solid #ffd4d0}
+button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f7f9fc;color:#475569;position:sticky;top:0}
+.table-wrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.tag{display:inline-block;padding:3px 8px;border-radius:99px;background:#eaf1f8;color:var(--navy);font-size:11px;font-weight:750}.tag.hot{background:#ffebe7;color:#b9382e}.tag.priority{background:#fff2dc;color:#92500b}
+.muted{color:var(--muted)}.small{font-size:12px}.notice{padding:12px 14px;border-left:4px solid var(--orange);background:#fff8ed;border-radius:8px;margin:12px 0}
+.service-list{display:flex;flex-wrap:wrap;gap:8px}.service-list span{padding:8px 10px;background:#eef3f8;border-radius:8px;font-weight:700}
+.search-row{display:grid;grid-template-columns:1fr 180px;gap:8px;margin-bottom:12px}
+.weather-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.weather-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.weather-temp{font-size:24px;font-weight:800;color:var(--navy)}
+.template{border:1px solid var(--line);padding:12px;border-radius:9px;margin:8px 0;background:#fff}.template p{margin:6px 0}
+footer{color:var(--muted);font-size:12px;padding:20px;text-align:center}
+@media(max-width:850px){.shell{grid-template-columns:1fr}nav{height:auto;position:relative;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{white-space:nowrap;width:auto}.cards{grid-template-columns:repeat(2,1fr)}main{padding:15px}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:480px){.cards{grid-template-columns:1fr 1fr}.search-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>NexVent Lead Intelligence Command Centre</h1><p>Homeowner-first lead research • 70 city/area targets • Weather signals • Local browser storage</p></header>
+<div class="shell">
+<nav id="nav">
+<button class="active" data-tab="dashboard">⌂ Dashboard</button>
+<button data-tab="cities">◎ City Radar</button>
+<button data-tab="weather">☁ Weather Intel</button>
+<button data-tab="playbook">⌕ Search Playbook</button>
+<button data-tab="recipes">▤ Search Recipes</button>
+<button data-tab="filter">⊘ Competitor Filter</button>
+<button data-tab="tracker">＋ Lead Tracker</button>
+<button data-tab="templates">✉ Reply Templates</button>
+<button data-tab="daily">▦ Daily Action Log</button>
+<button data-tab="rules">⚑ Rules & Sources</button>
+</nav>
+<main>
+<section id="dashboard" class="active">
+<h2 class="page-title">Executive Dashboard</h2><p class="sub">A practical daily system for finding real homeowners who need NexVent services.</p>
+<div class="cards">
+<div class="card"><div class="kpi" id="kTotal">0</div><div class="kpi-label">Saved leads</div></div>
+<div class="card"><div class="kpi" id="kHot">0</div><div class="kpi-label">Hot leads</div></div>
+<div class="card"><div class="kpi" id="kReplies">0</div><div class="kpi-label">Replies received</div></div>
+<div class="card"><div class="kpi" id="kBooked">0</div><div class="kpi-label">Booked jobs</div></div>
+</div>
+<div class="grid2">
+<div class="panel"><h2>Service priorities</h2><div class="service-list"><span>Air Duct Cleaning</span><span>Dryer Vent Cleaning</span><span>Chimney Cleaning</span><span>AC Cleaning</span><span>Furnace Cleaning</span></div><p class="small muted">Top focus: chimney, air duct and dryer vent. AC and furnace cleaning are also offered.</p></div>
+<div class="panel"><h2>City operating focus</h2><p><span class="tag priority">Priority A — internal focus</span> Tampa, Orlando, Palm Bay, Port St. Lucie, West Palm Beach.</p><p><span class="tag">Priority B — full coverage</span> All remaining listed cities/areas remain active targets.</p><p class="small muted">Priority A is an internal operational advantage only. Never promise same-day service; confirm the customer's requested date and actual availability.</p></div>
+</div>
+<div class="notice"><b>Daily workflow:</b> Search recent posts → open the original post → verify it is a homeowner → check service and city coverage → score the lead → comment/DM naturally → track the reply and follow-up.</div>
+<div class="panel"><h2>Lead quality rule</h2><p><b>Hot:</b> explicit need, direct request for a provider, or wants a quote.</p><p><b>Warm:</b> asks for recommendations or is actively researching a service.</p><p><b>Low:</b> general discussion, vague complaint, or unclear service intent.</p><p class="small muted">A keyword match is only a signal. Always inspect the original post and profile/context manually.</p></div>
+</section>
+
+<section id="cities">
+<h2 class="page-title">City Radar</h2><p class="sub">Search and copy city-specific query ideas. Priority A is internal focus, not a customer-facing promise.</p>
+<div class="search-row"><input id="citySearch" placeholder="Filter cities..."><select id="cityPriority"><option value="all">All priorities</option><option value="A">Priority A</option><option value="B">Priority B</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>City / Area</th><th>Internal priority</th><th>Search phrase starter</th><th>Google search</th></tr></thead><tbody id="cityRows"></tbody></table></div>
+<p class="small muted">Potential spelling/coverage checks: “Palm Dale” is normalized to Palmdale, CA; “Sierra Vista/Wilcox” is kept as supplied and should be verified; Phoenix and Phoenix/Mesa remain separate entries.</p>
+</section>
+
+<section id="weather">
+<h2 class="page-title">Weather Intelligence</h2><p class="sub">Live weather signals can help you decide which city/service searches to check first. Weather is a lead-research clue, never proof of demand.</p>
+<div class="panel">
+<div class="grid2"><div><label>Choose city</label><select id="weatherCity"></select></div><div><label>Weather signal focus</label><select id="weatherFocus"><option value="all">All signals</option><option value="cold">Cold / heating season</option><option value="rain">Rain / humidity</option><option value="wind">Wind / storm conditions</option><option value="hot">Heat / AC season</option></select></div></div>
+<div class="actions"><button class="primary" id="getWeather">Get live weather</button><span class="small muted" id="weatherStatus">Uses Open-Meteo public forecast API; no API key required.</span></div>
+</div>
+<div id="weatherResults" class="weather-grid" style="margin-top:14px"></div>
+<div class="notice"><b>How to use:</b> cold snaps may make chimney/furnace searches more relevant; hot spells may support AC/duct searches; rainy or humid periods may make homeowners discuss damp or musty indoor-air concerns. Do not claim weather caused a problem. Verify every lead from the post itself.</div>
+</section>
+
+<section id="playbook">
+<h2 class="page-title">Search Playbook</h2><p class="sub">Direct homeowner-intent phrases. Use these in Facebook Groups, Facebook Feed, Threads and Instagram search.</p>
+<div class="search-row"><input id="keywordSearch" placeholder="Filter keywords or services..."><select id="platformFilter"><option value="all">All platforms</option><option>Facebook Groups</option><option>Facebook Feed</option><option>Threads</option><option>Instagram</option><option>Google</option><option>Nextdoor</option><option>Reddit</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>Service</th><th>Intent</th><th>Search phrase</th><th>Best platforms</th><th>Signal</th><th>Copy</th></tr></thead><tbody id="keywordRows"></tbody></table></div>
+</section>
+
+<section id="recipes">
+<h2 class="page-title">Free Search Recipes</h2><p class="sub">Use native search on each platform. Search recent posts and inspect context; do not rely on automated scraping.</p>
+<div class="grid2">
+<div class="panel"><h2>Facebook Groups</h2><ol><li>Open groups for the target city/neighborhood.</li><li>Use group search for exact phrases like “need dryer vent cleaning” or “chimney cleaner recommendations”.</li><li>Sort by recent/relevance where available.</li><li>Read the full post and comments; skip service providers.</li><li>Comment helpfully, then track the original post URL.</li></ol></div>
+<div class="panel"><h2>Facebook Feed</h2><ol><li>Search one phrase at a time.</li><li>Use Posts and recent results if the interface offers them.</li><li>Check profile context and location mentioned in the post.</li><li>Prioritize first-person problem statements and direct requests.</li></ol></div>
+<div class="panel"><h2>Threads</h2><ol><li>Search service phrase + city name.</li><li>Look for “any recommendations”, “who do you use”, and first-person complaints.</li><li>Reply naturally; avoid copy-paste spam.</li></ol></div>
+<div class="panel"><h2>Instagram</h2><ol><li>Search local hashtags and phrase keywords.</li><li>Review captions and comments on local community posts.</li><li>Use public posts only; avoid mass DMs.</li></ol></div>
+<div class="panel"><h2>Nextdoor</h2><ol><li>Use your available neighborhood feed/search.</li><li>Look for homeowner recommendations and requests.</li><li>Follow platform rules and only use areas where your business can serve.</li></ol></div>
+<div class="panel"><h2>Reddit + Google</h2><ol><li>Search city + service + “recommendations” on Reddit.</li><li>Google query: site:reddit.com “dryer vent cleaning” “City”.</li><li>Google News can reveal local seasonal events, storms or cold snaps that guide research timing.</li><li>Do not scrape private data or treat news/weather as a lead.</li></ol></div>
+</div>
+</section>
+
+<section id="filter">
+<h2 class="page-title">Competitor & Noise Filter</h2><p class="sub">Separate homeowner demand from businesses advertising the same services.</p>
+<div class="grid2">
+<div class="panel"><h2><span class="tag hot">Skip / disqualify</span></h2><ul><li>“We offer”, “we provide”, “our services”.</li><li>“Now booking”, “appointments available”, “call our office”.</li><li>Business page posts showing before/after jobs or promotions.</li><li>Hiring technicians, subcontractors or lead sellers.</li><li>Other cleaning/HVAC companies asking for referrals to their business.</li></ul></div>
+<div class="panel"><h2><span class="tag">Prioritize / inspect</span></h2><ul><li>“I need someone to clean my air ducts.”</li><li>“Looking for a dryer vent cleaner.”</li><li>“Any chimney cleaning recommendations?”</li><li>“My dryer takes 3 cycles to dry.”</li><li>“Who do you use for furnace cleaning?”</li><li>“Before my new dryer arrives, should I clean the vent?”</li></ul></div>
+</div>
+<div class="notice">“ISO”, “in search of” and “looking for recommendations” are useful signals, but verify the author is a potential customer and not a service provider.</div>
+</section>
+
+<section id="tracker">
+<h2 class="page-title">Lead Tracker</h2><p class="sub">Entries are saved in this browser on this device. Export CSV regularly as a backup.</p>
+<div class="panel">
+<div class="grid3">
+<div><label>Date found</label><input id="fDate" type="date"></div>
+<div><label>Platform</label><select id="fPlatform"><option>Facebook Groups</option><option>Facebook Feed</option><option>Threads</option><option>Instagram</option><option>Nextdoor</option><option>Reddit</option><option>Google</option><option>Other</option></select></div>
+<div><label>City / Area</label><select id="fCity"></select></div>
+<div><label>Service</label><select id="fService"><option>Chimney Cleaning</option><option>Air Duct Cleaning</option><option>Dryer Vent Cleaning</option><option>AC Cleaning</option><option>Furnace Cleaning</option><option>Multiple / Unclear</option></select></div>
+<div><label>Lead temperature</label><select id="fTemp"><option>Hot</option><option>Warm</option><option>Low</option><option>Disqualified</option></select></div>
+<div><label>Homeowner status</label><select id="fHome"><option>Yes</option><option>Unclear</option><option>No</option></select></div>
+<div><label>Lead status</label><select id="fStatus"><option>New</option><option>Commented</option><option>DM sent</option><option>Replied</option><option>Quote requested</option><option>Booked</option><option>Closed / Lost</option><option>Disqualified</option></select></div>
+<div><label>Permission to call</label><select id="fCall"><option>Not asked</option><option>Yes</option><option>No</option></select></div>
+<div><label>Customer name (if public)</label><input id="fName" placeholder="Optional"></div>
+</div>
+<label>Original post URL</label><input id="fUrl" placeholder="Paste public post link">
+<label>Exact customer wording / problem</label><textarea id="fProblem" placeholder="Keep the customer's actual request concise..."></textarea>
+<label>Action / follow-up notes</label><textarea id="fNotes" placeholder="Comment sent, reply, requested date, next follow-up..."></textarea>
+<div class="actions"><button class="primary orange" id="saveLead">Save lead</button><button class="ghost" id="exportLeads">Export leads CSV</button><button class="ghost" id="clearForm">Clear form</button></div>
+</div>
+<div class="actions"><input id="leadSearch" placeholder="Filter saved leads..." style="max-width:360px"><button class="ghost" id="exportDaily">Export daily log CSV</button></div>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Platform</th><th>City</th><th>Service</th><th>Temperature</th><th>Homeowner</th><th>Status</th><th>Post</th><th>Action</th></tr></thead><tbody id="leadRows"></tbody></table></div>
+</section>
+
+<section id="templates">
+<h2 class="page-title">Short Reply Templates</h2><p class="sub">Customize to the exact post. No phone number, no guaranteed same-day promise, and no location question unless needed.</p>
+<div class="template"><b>Air duct cleaning — comment</b><p>“We can help with air duct cleaning. Feel free to message us with a little detail about what you need, and we’ll be happy to provide a quote.”</p><button class="ghost copy" data-copy="We can help with air duct cleaning. Feel free to message us with a little detail about what you need, and we’ll be happy to provide a quote.">Copy</button></div>
+<div class="template"><b>Dryer vent — comment</b><p>“A clogged dryer vent can affect drying time and airflow. We provide dryer vent cleaning — feel free to message us if you’d like a quote.”</p><button class="ghost copy" data-copy="A clogged dryer vent can affect drying time and airflow. We provide dryer vent cleaning — feel free to message us if you’d like a quote.">Copy</button></div>
+<div class="template"><b>Chimney — comment</b><p>“We provide chimney cleaning to help homeowners get their fireplace ready for the season. Message us if you’d like details or a quote.”</p><button class="ghost copy" data-copy="We provide chimney cleaning to help homeowners get their fireplace ready for the season. Message us if you’d like details or a quote.">Copy</button></div>
+<div class="template"><b>DM — direct request</b><p>“Hi! I saw your post about needing [service]. We provide [service] and would be happy to help. If you share a little about the job, we can provide a quote and check availability for the date that works best for you.”</p><button class="ghost copy" data-copy="Hi! I saw your post about needing [service]. We provide [service] and would be happy to help. If you share a little about the job, we can provide a quote and check availability for the date that works best for you.">Copy</button></div>
+<div class="template"><b>When customer asks “today or tomorrow?”</b><p>“Thanks for reaching out! What date and time would work best for you? We’ll check our availability and confirm what we can offer.”</p><button class="ghost copy" data-copy="Thanks for reaching out! What date and time would work best for you? We’ll check our availability and confirm what we can offer.">Copy</button></div>
+</section>
+
+<section id="daily">
+<h2 class="page-title">Daily Action Log</h2><p class="sub">Track effort and quality, not just the number of searches.</p>
+<div class="panel"><div class="grid3"><div><label>Date</label><input type="date" id="dDate"></div><div><label>City / Area</label><select id="dCity"></select></div><div><label>Platform</label><select id="dPlatform"><option>Facebook Groups</option><option>Facebook Feed</option><option>Threads</option><option>Instagram</option><option>Nextdoor</option><option>Reddit</option><option>Google</option></select></div><div><label>Search phrase</label><input id="dPhrase"></div><div><label>Homeowner posts found</label><input id="dFound" type="number" min="0" value="0"></div><div><label>Qualified leads</label><input id="dQualified" type="number" min="0" value="0"></div></div><label>Notes</label><textarea id="dNotes"></textarea><div class="actions"><button class="primary" id="saveDaily">Save daily entry</button></div></div>
+<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Date</th><th>City</th><th>Platform</th><th>Phrase</th><th>Posts</th><th>Qualified</th><th>Notes</th></tr></thead><tbody id="dailyRows"></tbody></table></div>
+</section>
+
+<section id="rules">
+<h2 class="page-title">Rules, Sources & Data Notes</h2>
+<div class="panel"><h2>NexVent operating rules</h2><ul><li>NexVent is presented as the service provider. Never describe the business as arranging, coordinating, booking or sending third-party technicians.</li><li>Never add a phone number to posts, images or templates unless explicitly requested.</li><li>Do not promise same-day service. Ask what date/time the customer prefers, then confirm actual availability.</li><li>Five Florida cities have internal Priority A status; all other listed cities remain valid targets.</li><li>Do not claim certification, inspection, repair, mold remediation or other services unless confirmed.</li><li>Do not ask for city/area in a public reply if the original post already identifies the location.</li><li>Use public posts and information only. Do not scrape private groups, hidden phone numbers or personal data.</li></ul></div>
+<div class="panel" style="margin-top:12px"><h2>Free/public sources</h2><ul><li><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a> — groups, feed and public posts; features depend on account access.</li><li><a href="https://www.threads.net/" target="_blank" rel="noopener">Threads</a> — public conversations and search.</li><li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a> — public posts, captions and hashtags.</li><li><a href="https://nextdoor.com/" target="_blank" rel="noopener">Nextdoor</a> — neighborhood recommendations where available.</li><li><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit</a> — public community discussions.</li><li><a href="https://trends.google.com/" target="_blank" rel="noopener">Google Trends</a> and <a href="https://news.google.com/" target="_blank" rel="noopener">Google News</a> — broader demand/context signals.</li><li><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> — free weather forecast API used by Weather Intel; service terms/availability may change.</li></ul><p class="small muted">This app does not guarantee leads and does not automatically access private social content. Lead data is stored in local browser storage, not synced between devices. Export CSV backups regularly.</p></div>
+</section>
+<footer>NexVent Solutions • Lead research workspace • Data remains in this browser unless exported.</footer>
+</main></div>
+<script>
+const cities = [
+["Albuquerque, NM","B"],["Atlanta, GA","B"],["Austin, TX","B"],["Baltimore, MD","B"],["Beverly Hills, CA","B"],["Cape Coral, FL","B"],["Charlotte, NC","B"],["Chicago, IL","B"],["Colorado Springs, CO","B"],["Dallas, TX","B"],["Daytona, FL","B"],["Deltona, FL","B"],["Denver, CO","B"],["Florence/Maricopa, AZ","B"],["Fort Lauderdale, FL","B"],["Fort Myers, FL","B"],["Fort Worth, TX","B"],["Gainesville, FL","B"],["Greensboro, NC","B"],["Homosassa, FL","B"],["Houston, TX","B"],["Indianapolis, IN","B"],["Jacksonville, FL","B"],["Jupiter, FL","B"],["Kansas City, MO","B"],["Kissimmee, FL","B"],["Knoxville, TN","B"],["Lakeland, FL","B"],["Lakewood, NJ","B"],["Las Vegas, NV","B"],["Los Angeles, CA","B"],["Melbourne, FL","B"],["Miami, FL","B"],["Naples, FL","B"],["Nashville, TN","B"],["New York, NY","B"],["Newark, NJ","B"],["Ocala, FL","B"],["Oklahoma City, OK","B"],["Orlando, FL","A"],["Palm Bay, FL","A"],["Palm Beach, FL","B"],["Palm Coast, FL","B"],["Palmdale, CA","B"],["Phoenix, AZ","B"],["Phoenix/Mesa, AZ","B"],["Port St. Lucie, FL","A"],["Portland, OR","B"],["Raleigh, NC","B"],["Riverside, CA","B"],["Sacramento, CA","B"],["Salt Lake City, UT","B"],["San Antonio, TX","B"],["San Diego, CA","B"],["San Francisco, CA","B"],["San Jose, CA","B"],["Sarasota, FL","B"],["Seattle, WA","B"],["Sierra Vista/Willcox, AZ","B"],["Simi Valley, CA","B"],["Spring Hill, FL","B"],["St. Louis, MO","B"],["Tacoma, WA","B"],["Tampa, FL","A"],["Tucson, AZ","B"],["Washington, DC","B"],["West Palm Beach, FL","A"],["Boston, MA","B"],["Stockton, CA","B"],["Philadelphia, PA","B"]
+];
+const services=["Chimney Cleaning","Air Duct Cleaning","Dryer Vent Cleaning","AC Cleaning","Furnace Cleaning"];
+const keywords=[
+["Chimney Cleaning","Direct need","need chimney cleaning","Facebook Groups; Facebook Feed; Threads; Instagram","Hot"],
+["Chimney Cleaning","Direct need","looking for a chimney cleaner","Facebook Groups; Facebook Feed; Threads; Instagram; Nextdoor","Hot"],
+["Chimney Cleaning","Recommendations","any recommendations for chimney cleaning","Facebook Groups; Facebook Feed; Threads; Instagram; Nextdoor","Warm"],
+["Chimney Cleaning","First-person issue","fireplace hasn't been used in years chimney cleaning","Facebook Groups; Threads; Reddit","Warm"],
+["Chimney Cleaning","Direct need","who cleans chimneys near me","Facebook Groups; Facebook Feed; Threads; Nextdoor","Hot"],
+["Air Duct Cleaning","Direct need","need air duct cleaning","Facebook Groups; Facebook Feed; Threads; Instagram","Hot"],
+["Air Duct Cleaning","Direct need","looking for air duct cleaning company","Facebook Groups; Facebook Feed; Threads; Instagram; Nextdoor","Hot"],
+["Air Duct Cleaning","Recommendations","air duct cleaning recommendations","Facebook Groups; Facebook Feed; Threads; Nextdoor","Warm"],
+["Air Duct Cleaning","First-person issue","dust coming out of my air vents","Facebook Groups; Threads; Reddit","Warm"],
+["Air Duct Cleaning","First-person issue","musty smell from air vents who can help","Facebook Groups; Threads; Reddit","Warm"],
+["Dryer Vent Cleaning","Direct need","need dryer vent cleaning","Facebook Groups; Facebook Feed; Threads; Instagram","Hot"],
+["Dryer Vent Cleaning","Direct need","looking for dryer vent cleaner","Facebook Groups; Facebook Feed; Threads; Nextdoor","Hot"],
+["Dryer Vent Cleaning","First-person issue","dryer takes 3 cycles to dry clothes","Facebook Groups; Threads; Reddit","Warm"],
+["Dryer Vent Cleaning","First-person issue","dryer not drying clothes vent clogged","Facebook Groups; Threads; Reddit","Warm"],
+["Dryer Vent Cleaning","Recommendations","recommend a dryer vent cleaning service","Facebook Groups; Facebook Feed; Threads; Nextdoor","Warm"],
+["Dryer Vent Cleaning","Purchase trigger","new dryer arriving need vent cleaned first","Facebook Groups; Threads; Reddit","Hot"],
+["AC Cleaning","Direct need","need AC cleaning service","Facebook Groups; Facebook Feed; Threads; Instagram","Hot"],
+["AC Cleaning","Recommendations","AC cleaning recommendations","Facebook Groups; Facebook Feed; Threads; Nextdoor","Warm"],
+["AC Cleaning","First-person issue","AC airflow weak vents dusty","Facebook Groups; Threads; Reddit","Warm"],
+["Furnace Cleaning","Direct need","need furnace cleaning","Facebook Groups; Facebook Feed; Threads; Instagram","Hot"],
+["Furnace Cleaning","Recommendations","furnace cleaning company recommendations","Facebook Groups; Facebook Feed; Threads; Nextdoor","Warm"],
+["Furnace Cleaning","Seasonal intent","getting furnace ready for winter cleaning","Facebook Groups; Threads; Reddit","Warm"],
+["Multiple / Unclear","Provider request","who do you use for duct and dryer vent cleaning","Facebook Groups; Threads; Nextdoor","Warm"],
+["Multiple / Unclear","Provider request","can anyone recommend a reliable home vent cleaner","Facebook Groups; Facebook Feed; Threads","Warm"]
+];
+const $=id=>document.getElementById(id);
+let leads=JSON.parse(localStorage.getItem("nv_leads")||"[]"), daily=JSON.parse(localStorage.getItem("nv_daily")||"[]");
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fillSelect(id, includeAll=false){$(id).innerHTML=(includeAll?'<option value="all">All cities</option>':'')+cities.map(c=>`<option>${esc(c[0])}</option>`).join("")}
+["weatherCity","fCity","dCity"].forEach(id=>fillSelect(id));
+function renderCities(){let q=$("citySearch").value.toLowerCase(),p=$("cityPriority").value; $("cityRows").innerHTML=cities.filter(c=>(c[0].toLowerCase().includes(q))&&(p==="all"||c[1]===p)).map(c=>{let phrase=`"${c[0].split(",")[0]}" ("need" OR "looking for") ("${"chimney cleaning"}" OR "air duct cleaning" OR "dryer vent cleaning")`;let url="https://www.google.com/search?q="+encodeURIComponent(phrase);return `<tr><td><b>${esc(c[0])}</b></td><td><span class="tag ${c[1]==="A"?"priority":""}">Priority ${c[1]}</span></td><td class="small">${esc(phrase)}</td><td><a target="_blank" rel="noopener" href="${url}">Search Google ↗</a></td></tr>`}).join("")}
+function renderKeywords(){let q=$("keywordSearch").value.toLowerCase(),p=$("platformFilter").value;$("keywordRows").innerHTML=keywords.filter(k=>k.join(" ").toLowerCase().includes(q)&&(p==="all"||k[3].split("; ").includes(p))).map(k=>`<tr><td>${esc(k[0])}</td><td>${esc(k[1])}</td><td><b>${esc(k[2])}</b></td><td class="small">${esc(k[3])}</td><td><span class="tag ${k[4]==="Hot"?"hot":""}">${k[4]}</span></td><td><button class="ghost copy" data-copy="${esc(k[2])}">Copy</button></td></tr>`).join("")}
+function renderLeads(){let q=$("leadSearch").value.toLowerCase();$("leadRows").innerHTML=leads.map((l,i)=>({...l,_i:i})).filter(l=>JSON.stringify(l).toLowerCase().includes(q)).map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(l.platform)}</td><td>${esc(l.city)}</td><td>${esc(l.service)}</td><td><span class="tag ${l.temp==="Hot"?"hot":""}">${esc(l.temp)}</span></td><td>${esc(l.home)}</td><td>${esc(l.status)}</td><td>${l.url?`<a href="${esc(l.url)}" target="_blank" rel="noopener">Open ↗</a>`:"—"}</td><td><button class="danger" onclick="deleteLead(${l._i})">Delete</button></td></tr>`).join("");$("kTotal").textContent=leads.length;$("kHot").textContent=leads.filter(l=>l.temp==="Hot").length;$("kReplies").textContent=leads.filter(l=>["Replied","Quote requested","Booked"].includes(l.status)).length;$("kBooked").textContent=leads.filter(l=>l.status==="Booked").length}
+function deleteLead(i){if(confirm("Delete this lead?")){leads.splice(i,1);persist();renderLeads()}}
+function renderDaily(){$("dailyRows").innerHTML=daily.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.city)}</td><td>${esc(d.platform)}</td><td>${esc(d.phrase)}</td><td>${esc(d.found)}</td><td>${esc(d.qualified)}</td><td>${esc(d.notes)}</td></tr>`).join("")}
+function persist(){localStorage.setItem("nv_leads",JSON.stringify(leads));localStorage.setItem("nv_daily",JSON.stringify(daily))}
+function csvDownload(name,rows){let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$("nav").addEventListener("click",e=>{let b=e.target.closest("button[data-tab]");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active",s.id===b.dataset.tab))});
+$("citySearch").addEventListener("input",renderCities);$("cityPriority").addEventListener("change",renderCities);$("keywordSearch").addEventListener("input",renderKeywords);$("platformFilter").addEventListener("change",renderKeywords);$("leadSearch").addEventListener("input",renderLeads);
+$("saveLead").onclick=()=>{let l={date:$("fDate").value||new Date().toISOString().slice(0,10),platform:$("fPlatform").value,city:$("fCity").value,service:$("fService").value,temp:$("fTemp").value,home:$("fHome").value,status:$("fStatus").value,call:$("fCall").value,name:$("fName").value,url:$("fUrl").value,problem:$("fProblem").value,notes:$("fNotes").value};if(!l.url&&!l.problem){alert("Add the original post URL or the customer's exact problem before saving.");return}leads.unshift(l);persist();renderLeads();alert("Lead saved in this browser.")};
+$("clearForm").onclick=()=>document.querySelectorAll("#tracker input,#tracker textarea").forEach(x=>x.value="");
+$("exportLeads").onclick=()=>csvDownload("NexVent_Leads.csv",[["Date","Platform","City","Service","Temperature","Homeowner","Status","Permission to call","Name","Post URL","Problem","Notes"],...leads.map(l=>[l.date,l.platform,l.city,l.service,l.temp,l.home,l.status,l.call,l.name,l.url,l.problem,l.notes])]);
+$("saveDaily").onclick=()=>{daily.unshift({date:$("dDate").value||new Date().toISOString().slice(0,10),city:$("dCity").value,platform:$("dPlatform").value,phrase:$("dPhrase").value,found:$("dFound").value,qualified:$("dQualified").value,notes:$("dNotes").value});persist();renderDaily();alert("Daily entry saved.")};
+$("exportDaily").onclick=()=>csvDownload("NexVent_Daily_Log.csv",[["Date","City","Platform","Phrase","Posts found","Qualified leads","Notes"],...daily.map(d=>[d.date,d.city,d.platform,d.phrase,d.found,d.qualified,d.notes])]);
+document.addEventListener("click",e=>{let b=e.target.closest(".copy");if(b){navigator.clipboard?.writeText(b.dataset.copy).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)}).catch(()=>alert("Copy not available in this browser. Select and copy the text manually."))}});
+const coords={"Albuquerque, NM":[35.0844,-106.6504],"Atlanta, GA":[33.749,-84.388],"Austin, TX":[30.2672,-97.7431],"Baltimore, MD":[39.2904,-76.6122],"Beverly Hills, CA":[34.0736,-118.4004],"Cape Coral, FL":[26.5629,-81.9495],"Charlotte, NC":[35.2271,-80.8431],"Chicago, IL":[41.8781,-87.6298],"Colorado Springs, CO":[38.8339,-104.8214],"Dallas, TX":[32.7767,-96.797],"Daytona, FL":[29.2108,-81.0228],"Deltona, FL":[28.9005,-81.2637],"Denver, CO":[39.7392,-104.9903],"Florence/Maricopa, AZ":[33.0581,-111.9763],"Fort Lauderdale, FL":[26.1224,-80.1373],"Fort Myers, FL":[26.6406,-81.8723],"Fort Worth, TX":[32.7555,-97.3308],"Gainesville, FL":[29.6516,-82.3248],"Greensboro, NC":[36.0726,-79.792],"Homosassa, FL":[28.7814,-82.6151],"Houston, TX":[29.7604,-95.3698],"Indianapolis, IN":[39.7684,-86.1581],"Jacksonville, FL":[30.3322,-81.6557],"Jupiter, FL":[26.9342,-80.0942],"Kansas City, MO":[39.0997,-94.5786],"Kissimmee, FL":[28.2919,-81.4076],"Knoxville, TN":[35.9606,-83.9207],"Lakeland, FL":[28.0395,-81.9498],"Lakewood, NJ":[40.0979,-74.2179],"Las Vegas, NV":[36.1699,-115.1398],"Los Angeles, CA":[34.0522,-118.2437],"Melbourne, FL":[28.0836,-80.6081],"Miami, FL":[25.7617,-80.1918],"Naples, FL":[26.142,-81.7948],"Nashville, TN":[36.1627,-86.7816],"New York, NY":[40.7128,-74.006],"Newark, NJ":[40.7357,-74.1724],"Ocala, FL":[29.1872,-82.1401],"Oklahoma City, OK":[35.4676,-97.5164],"Orlando, FL":[28.5383,-81.3792],"Palm Bay, FL":[28.0345,-80.5887],"Palm Beach, FL":[26.7056,-80.0364],"Palm Coast, FL":[29.5845,-81.2079],"Palmdale, CA":[34.5794,-118.1165],"Phoenix, AZ":[33.4484,-112.074],"Phoenix/Mesa, AZ":[33.4152,-111.8315],"Port St. Lucie, FL":[27.273,-80.3582],"Portland, OR":[45.5152,-122.6784],"Raleigh, NC":[35.7796,-78.6382],"Riverside, CA":[33.9806,-117.3755],"Sacramento, CA":[38.5816,-121.4944],"Salt Lake City, UT":[40.7608,-111.891],"San Antonio, TX":[29.4241,-98.4936],"San Diego, CA":[32.7157,-117.1611],"San Francisco, CA":[37.7749,-122.4194],"San Jose, CA":[37.3382,-121.8863],"Sarasota, FL":[27.3364,-82.5307],"Seattle, WA":[47.6062,-122.3321],"Sierra Vista/Willcox, AZ":[31.5455,-110.2773],"Simi Valley, CA":[34.2694,-118.7815],"Spring Hill, FL":[28.4769,-82.5255],"St. Louis, MO":[38.627,-90.1994],"Tacoma, WA":[47.2529,-122.4443],"Tampa, FL":[27.9506,-82.4572],"Tucson, AZ":[32.2226,-110.9747],"Washington, DC":[38.9072,-77.0369],"West Palm Beach, FL":[26.7153,-80.0534],"Boston, MA":[42.3601,-71.0589],"Stockton, CA":[37.9577,-121.2908],"Philadelphia, PA":[39.9526,-75.1636]};
+$("getWeather").onclick=async()=>{let city=$("weatherCity").value,xy=coords[city],status=$("weatherStatus"),box=$("weatherResults");if(!xy){status.textContent="Coordinates not available for this entry.";return}status.textContent="Loading live forecast…";box.innerHTML="";try{let u=`https://api.open-meteo.com/v1/forecast?latitude=${xy[0]}&longitude=${xy[1]}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&forecast_days=3&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;let r=await fetch(u);if(!r.ok)throw new Error("Weather service unavailable");let d=await r.json(),c=d.current,days=d.daily;let items=[{title:"Current temperature",v:`${Math.round(c.temperature_2m)}°F`,desc:`Feels like ${Math.round(c.apparent_temperature)}°F`},{title:"Humidity",v:`${c.relative_humidity_2m}%`,desc:"Current relative humidity"},{title:"Precipitation",v:`${c.precipitation} mm`,desc:"Current precipitation"},{title:"Wind",v:`${Math.round(c.wind_speed_10m)} mph`,desc:"Current wind speed"}];days.time.forEach((day,i)=>items.push({title:day,v:`${Math.round(days.temperature_2m_min[i])}° / ${Math.round(days.temperature_2m_max[i])}°F`,desc:`Rain chance up to ${days.precipitation_probability_max[i]}% · Wind up to ${Math.round(days.wind_speed_10m_max[i])} mph`}));box.innerHTML=items.map(x=>`<div class="weather-card"><b>${esc(x.title)}</b><div class="weather-temp">${esc(x.v)}</div><div class="small muted">${esc(x.desc)}</div></div>`).join("");status.textContent=`Updated for ${city}. Forecast data from Open-Meteo.`}catch(e){status.textContent="Could not load weather right now. Check your connection and try again.";box.innerHTML=""}};
+renderCities();renderKeywords();renderLeads();renderDaily();$("fDate").value=new Date().toISOString().slice(0,10);$("dDate").value=new Date().toISOString().slice(0,10);
+</script>
+</body></html>'''
+
+readme = """# NexVent Lead Intelligence Command Centre
+
+## Run locally
+1. Download `index.html`.
+2. Double-click it to open in Chrome, Edge, or Firefox.
+3. Use the left navigation to open the dashboard, city radar, weather intel, search playbook, lead tracker, and daily log.
+
+## Publish free with GitHub Pages
+1. Sign in to GitHub and create a new **public** repository, e.g. `nexvent-lead-command-centre`.
+2. Upload `index.html` to the repository root (top level). You can also upload this README.
+3. Open the repository's **Settings → Pages**.
+4. Under Build and deployment, choose **Deploy from a branch**.
+5. Select branch **main** and folder **/(root)**, then Save.
+6. Wait for GitHub Pages to publish. The site URL will appear on the Pages settings screen.
+
+## Important
+- This is a static, browser-based app. No server or paid hosting is required.
+- Lead tracker and daily log data are saved in the browser's local storage on that device/browser only. Export CSV regularly. Clearing browser data can erase the local records.
+- Weather cards use the public Open-Meteo forecast API from the browser. Weather is an optional research signal, not a lead or a guarantee.
+- No social platform is scraped or automatically accessed. Search and verify posts manually on each platform.
+- The city list contains 70 supplied target entries. A few area spellings/coverage boundaries should be confirmed by the business.
+- Priority A cities are internal focus only; the app does not promise same-day appointments.
+"""
+
+with open(os.path.join(out_dir,"index.html"),"w",encoding="utf-8") as f: f.write(html)
+with open(os.path.join(out_dir,"README.md"),"w",encoding="utf-8") as f: f.write(readme)
+zip_path="/mnt/data/NexVent_Lead_Intelligence_Command_Centre.zip"
+with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
+    z.write(os.path.join(out_dir,"index.html"),"index.html")
+    z.write(os.path.join(out_dir,"README.md"),"README.md")
+print("Created:", zip_path)
+print("Files:", os.listdir(out_dir))
